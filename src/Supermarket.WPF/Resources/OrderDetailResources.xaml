@@ -1,0 +1,125 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="CartResources.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="OrderCard" TargetType="Border">
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="BorderBrush" Value="{StaticResource SurfaceBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style x:Key="OrderCardHeader" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+        <Setter Property="CornerRadius" Value="17,17,0,0"/>
+        <Setter Property="Padding" Value="16,10"/>
+    </Style>
+    <Style x:Key="OrderHeading" TargetType="TextBlock" BasedOn="{StaticResource CartHeaderText}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="OrderGlyph" TargetType="Path" BasedOn="{StaticResource SidebarGlyphStyle}">
+        <Setter Property="Width" Value="19"/>
+        <Setter Property="Height" Value="19"/>
+        <Setter Property="StrokeThickness" Value="1.6"/>
+        <Setter Property="Stroke" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,10,0"/>
+    </Style>
+    <Style x:Key="OrderInfoLabel" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,9,8,9"/>
+    </Style>
+    <Style x:Key="OrderInfoValue" TargetType="TextBlock" BasedOn="{StaticResource OrderInfoLabel}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="TextAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="0,9"/>
+    </Style>
+    <Style x:Key="OrderAmount" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextAlignment" Value="Right"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="FontSize" Value="15"/>
+    </Style>
+
+    <DataTemplate x:Key="OrderLineTemplate">
+        <Border BorderBrush="{StaticResource SurfaceBrush}" BorderThickness="0,0,0,1" Padding="8,11">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="45*"/>
+                    <ColumnDefinition Width="21*" MinWidth="74"/>
+                    <ColumnDefinition Width="14*" MinWidth="64"/>
+                    <ColumnDefinition Width="20*" MinWidth="79"/>
+                </Grid.ColumnDefinitions>
+                <Grid Margin="0,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.55*" MinWidth="64" MaxWidth="112"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ContentControl Height="68" Style="{StaticResource ShoppingImageFrame}"
+                                    Focusable="False" Margin="0,0,10,0" AutomationProperties.Name="{Binding ProductName}">
+                        <ContentControl.Content>
+                            <MultiBinding Converter="{StaticResource ShoppingImage}">
+                                <Binding Path="ProductId"/>
+                                <Binding Path="DataContext.Images" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                            </MultiBinding>
+                        </ContentControl.Content>
+                    </ContentControl>
+                    <TextBlock Grid.Column="1" Text="{Binding ProductName}" FontSize="16" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </Grid>
+                <TextBlock Grid.Column="1" Style="{StaticResource OrderAmount}" TextAlignment="Center"
+                           Text="{Binding UnitPrice, Converter={StaticResource ShoppingPrice}}"/>
+                <TextBlock Grid.Column="2" Style="{StaticResource OrderAmount}" TextAlignment="Center"
+                           Text="{Binding Quantity, StringFormat=×{0}}"/>
+                <TextBlock Grid.Column="3" Style="{StaticResource OrderAmount}" FontWeight="Bold"
+                           Text="{Binding LineTotal, Converter={StaticResource ShoppingPrice}}"/>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="OrderStepTemplate">
+        <Grid MinHeight="52">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="36"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Connector" Width="2" Height="24" VerticalAlignment="Bottom" Margin="0,0,0,-12"
+                    Background="{StaticResource BorderBrush}" Opacity="0.38"/>
+            <Border x:Name="Marker" Width="28" Height="28" CornerRadius="14" BorderThickness="1"
+                    BorderBrush="{StaticResource BorderBrush}" Background="{StaticResource BackgroundBrush}">
+                <TextBlock x:Name="MarkerText" Text="{Binding Number}" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <Border x:Name="StepBackground" Grid.Column="1" CornerRadius="18" Margin="8,5,0,5" Padding="12,6">
+                <TextBlock x:Name="StepText" Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap"
+                           FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource DisabledForegroundBrush}"/>
+            </Border>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="Connector" Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsPast}" Value="True">
+                <Setter TargetName="Connector" Property="Background" Value="{StaticResource AccentBrush}"/>
+                <Setter TargetName="Connector" Property="Opacity" Value="1"/>
+                <Setter TargetName="Marker" Property="Background" Value="{StaticResource SecondaryBrush}"/>
+                <Setter TargetName="Marker" Property="BorderThickness" Value="0"/>
+                <Setter TargetName="MarkerText" Property="Text" Value="✓"/>
+                <Setter TargetName="StepText" Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                <Setter TargetName="Marker" Property="Background" Value="{StaticResource AccentBrush}"/>
+                <Setter TargetName="Marker" Property="BorderThickness" Value="0"/>
+                <Setter TargetName="Marker" Property="Width" Value="34"/>
+                <Setter TargetName="Marker" Property="Height" Value="34"/>
+                <Setter TargetName="Marker" Property="CornerRadius" Value="17"/>
+                <Setter TargetName="StepBackground" Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                <Setter TargetName="StepText" Property="FontWeight" Value="Bold"/>
+                <Setter TargetName="StepText" Property="Foreground" Value="{StaticResource FocusBrush}"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+</ResourceDictionary>

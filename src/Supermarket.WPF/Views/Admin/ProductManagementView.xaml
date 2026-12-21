@@ -1,0 +1,371 @@
+<UserControl x:Class="Supermarket.WPF.Views.Admin.ProductManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Supermarket.WPF.Views.Admin"
+             Language="vi-VN">
+    <UserControl.Resources>
+        <local:ProductPriceConverter x:Key="PriceConverter"/>
+        <Geometry x:Key="SearchIcon">M11,3 A8,8 0 1 0 11,19 A8,8 0 1 0 11,3 M17,17 L22,22</Geometry>
+        <Geometry x:Key="RefreshIcon">M20,7 L20,3 16,3 M20,7 A8,8 0 1 0 21,13 M4,17 L4,21 8,21 M4,17 A8,8 0 1 0 3,11</Geometry>
+        <Style x:Key="ProductGlyphStyle" TargetType="{x:Type Path}">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+        <Style x:Key="CatalogPillButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="16,7"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource ButtonFocusVisualStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="19">
+                            <ContentPresenter ContentSource="Content" RecognizesAccessKey="True"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource SecondaryHoverBrush}"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="{StaticResource SecondaryPressedBrush}"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="{StaticResource DisabledBackgroundBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource DisabledForegroundBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StockFilterPillStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource CatalogPillButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource BackgroundBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CatalogAccentButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource CatalogPillButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFAC6C"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="#DB702A"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="{StaticResource DisabledBackgroundBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource DisabledForegroundBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SearchFrameStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CategoryFilterComboBoxStyle" TargetType="{x:Type ComboBox}">
+            <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource ButtonFocusVisualStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <ToggleButton x:Name="DropDownToggle" Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border x:Name="Chrome" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                BorderThickness="1" CornerRadius="22">
+                                            <Grid Margin="14,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding DataContext.SelectedCategory.Name, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <Path Grid.Column="1" Data="M2,4 L8,10 14,4" Stroke="{StaticResource PrimaryBrush}"
+                                                      StrokeThickness="2" Width="14" Height="10" Stretch="Uniform"
+                                                      VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource SecondaryBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Background="{StaticResource BackgroundBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="12" Padding="4" MinWidth="{Binding ActualWidth, ElementName=DropDownToggle}">
+                                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" CanContentScroll="True">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CategoryFilterItemStyle" TargetType="{x:Type ComboBoxItem}">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                        <Border x:Name="Chrome" Background="Transparent" CornerRadius="8">
+                            <ContentPresenter ContentSource="Content" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{StaticResource SurfaceBrush}"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{StaticResource SecondaryBrush}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ProductGridTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="ProductNameTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource ProductGridTextStyle}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="StockQuantityTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource ProductGridTextStyle}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="StockBadgeStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="#DCE6B3"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="9,4"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StockStatus}" Value="Sắp hết"><Setter Property="Background" Value="#FFD3A3"/></DataTrigger>
+                <DataTrigger Binding="{Binding StockStatus}" Value="Hết hàng"><Setter Property="Background" Value="#F4CDCD"/></DataTrigger>
+                <DataTrigger Binding="{Binding StockStatus}" Value="Ngừng bán"><Setter Property="Background" Value="#E2E2E2"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StockBadgeTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="#365022"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StockStatus}" Value="Sắp hết"><Setter Property="Foreground" Value="#944000"/></DataTrigger>
+                <DataTrigger Binding="{Binding StockStatus}" Value="Hết hàng"><Setter Property="Foreground" Value="#A12D2D"/></DataTrigger>
+                <DataTrigger Binding="{Binding StockStatus}" Value="Ngừng bán"><Setter Property="Foreground" Value="#616161"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource BackgroundBrush}" Margin="16,24,24,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Quản lý" FontSize="14"/>
+                <TextBlock Text="Sản phẩm và tồn kho" FontSize="30" FontWeight="Bold"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="Quản lý danh mục" Command="{Binding CategoryCommand}"
+                    Style="{StaticResource CatalogPillButtonStyle}" Margin="8,0" VerticalAlignment="Center"/>
+            <Button Grid.Column="2" Content="+  Thêm sản phẩm" Command="{Binding AddCommand}"
+                    Style="{StaticResource CatalogAccentButtonStyle}" VerticalAlignment="Center"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,22,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="210"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Height="44" Style="{StaticResource SearchFrameStyle}">
+                <Grid Margin="14,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Path Data="{StaticResource SearchIcon}" Style="{StaticResource ProductGlyphStyle}"
+                          Stroke="{StaticResource BorderBrush}" VerticalAlignment="Center"/>
+                    <Grid Grid.Column="1" Margin="8,0,0,0">
+                        <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 BorderThickness="0" Background="Transparent" Padding="0"
+                                 VerticalContentAlignment="Center" MaxLength="150"
+                                 AutomationProperties.Name="Tìm theo tên sản phẩm">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="Tìm theo tên sản phẩm..." VerticalAlignment="Center"
+                                   Foreground="{StaticResource BorderBrush}" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SearchText}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Grid>
+            </Border>
+            <ComboBox x:Name="CategoryFilter" Grid.Column="2" Height="44"
+                      ItemsSource="{Binding CategoryItems}" SelectedItem="{Binding SelectedCategory}"
+                      DisplayMemberPath="Name" Style="{StaticResource CategoryFilterComboBoxStyle}"
+                      ItemContainerStyle="{StaticResource CategoryFilterItemStyle}"
+                      AutomationProperties.Name="Lọc danh mục sản phẩm"/>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <WrapPanel>
+                <Button Tag="{Binding IsAllSelected}" Command="{Binding AllFilterCommand}"
+                        Style="{StaticResource StockFilterPillStyle}" Margin="0,0,8,4">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Tất cả"/><TextBlock Text="{Binding AllCount}" Margin="5,0,0,0"/></StackPanel>
+                </Button>
+                <Button Tag="{Binding IsInStockSelected}" Command="{Binding InStockFilterCommand}"
+                        Style="{StaticResource StockFilterPillStyle}" Margin="0,0,8,4">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Còn hàng"/><TextBlock Text="{Binding InStockCount}" Margin="5,0,0,0"/></StackPanel>
+                </Button>
+                <Button Tag="{Binding IsLowStockSelected}" Command="{Binding LowStockFilterCommand}"
+                        Style="{StaticResource StockFilterPillStyle}" Margin="0,0,8,4">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Sắp hết"/><TextBlock Text="{Binding LowStockCount}" Margin="5,0,0,0"/></StackPanel>
+                </Button>
+                <Button Tag="{Binding IsOutOfStockSelected}" Command="{Binding OutOfStockFilterCommand}"
+                        Style="{StaticResource StockFilterPillStyle}" Margin="0,0,8,4">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Hết hàng"/><TextBlock Text="{Binding OutOfStockCount}" Margin="5,0,0,0"/></StackPanel>
+                </Button>
+            </WrapPanel>
+            <Button x:Name="RefreshButton" Grid.Column="1" Command="{Binding RefreshCommand}"
+                    Style="{StaticResource CatalogPillButtonStyle}" Width="40" Height="38" Padding="0"
+                    ToolTip="Làm mới danh sách" AutomationProperties.Name="Làm mới danh sách">
+                <Path Data="{StaticResource RefreshIcon}" Style="{StaticResource ProductGlyphStyle}"
+                      Stroke="{StaticResource PrimaryBrush}"/>
+            </Button>
+        </Grid>
+
+        <StackPanel Grid.Row="3">
+            <ProgressBar Height="4" IsIndeterminate="True">
+                <ProgressBar.Style>
+                    <Style TargetType="ProgressBar"><Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                    </Style>
+                </ProgressBar.Style>
+            </ProgressBar>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+            <TextBlock Text="Không có sản phẩm phù hợp." Margin="0,0,0,4">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsEmpty}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <Border Grid.Row="4" CornerRadius="14" BorderBrush="{StaticResource SurfaceBrush}"
+                BorderThickness="1" ClipToBounds="True">
+            <DataGrid x:Name="ProductsGrid" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedProduct}"
+                      AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      HeadersVisibility="Column" GridLinesVisibility="None" ColumnHeaderHeight="38" RowHeight="50"
+                      FontSize="14" Foreground="{StaticResource PrimaryBrush}"
+                      Background="{StaticResource BackgroundBrush}" RowBackground="{StaticResource BackgroundBrush}"
+                      AlternatingRowBackground="#FAEDCD" AlternationCount="2" BorderThickness="0"
+                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <DataGrid.Resources>
+                    <Style TargetType="{x:Type DataGridColumnHeader}">
+                        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Padding" Value="9,0"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
+                                    <Border Background="{TemplateBinding Background}" BorderBrush="#E4D19A" BorderThickness="0,0,0,1">
+                                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <Style TargetType="{x:Type DataGridRow}">
+                        <Setter Property="BorderBrush" Value="#E4D8B7"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F6E6BD"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#E8EFB6"/></Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style TargetType="{x:Type DataGridCell}">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Padding" Value="8,0"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style TargetType="{x:Type ScrollBar}">
+                        <Setter Property="Width" Value="8"/>
+                        <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+                        <Setter Property="Foreground" Value="{StaticResource BorderBrush}"/>
+                    </Style>
+                </DataGrid.Resources>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Sản phẩm" Binding="{Binding Name}" ElementStyle="{StaticResource ProductNameTextStyle}" Width="2*" MinWidth="160"/>
+                    <DataGridTextColumn Header="Danh mục" Binding="{Binding CategoryName}" ElementStyle="{StaticResource ProductGridTextStyle}" Width="1.4*" MinWidth="115"/>
+                    <DataGridTextColumn Header="Giá nhập" Binding="{Binding CostPrice, Converter={StaticResource PriceConverter}}" ElementStyle="{StaticResource ProductGridTextStyle}" Width="1*" MinWidth="95"/>
+                    <DataGridTextColumn Header="Giá bán" Binding="{Binding Price, Converter={StaticResource PriceConverter}}" ElementStyle="{StaticResource ProductGridTextStyle}" Width="1*" MinWidth="95"/>
+                    <DataGridTextColumn Header="Tồn kho" Binding="{Binding StockQuantity}" ElementStyle="{StaticResource StockQuantityTextStyle}" Width="0.7*" MinWidth="70"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="1*" MinWidth="105">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource StockBadgeStyle}">
+                                    <TextBlock Text="{Binding StockStatus}" Style="{StaticResource StockBadgeTextStyle}"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Thao tác" Width="Auto" MinWidth="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Sửa" Style="{StaticResource CatalogPillButtonStyle}"
+                                        MinHeight="30" Padding="12,4"
+                                        Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Name, StringFormat=Sửa sản phẩm {0}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

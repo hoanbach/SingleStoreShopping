@@ -1,0 +1,210 @@
+<UserControl x:Class="Supermarket.WPF.Views.Customer.ShoppingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <ResourceDictionary><ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="../../Resources/CustomerShoppingResources.xaml"/>
+        </ResourceDictionary.MergedDictionaries></ResourceDictionary>
+    </UserControl.Resources>
+    <Grid Background="{StaticResource BackgroundBrush}" Margin="18,16,22,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Aurafarming Store" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}"/>
+                <TextBlock Text="Mua sắm" FontSize="30" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+            </StackPanel>
+            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" CornerRadius="22" Padding="14,9" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="{StaticResource ShoppingUserIcon}" Width="19" Height="19" Stretch="Uniform"
+                          Stroke="{StaticResource PrimaryBrush}" StrokeThickness="1.7" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                    <TextBlock FontSize="14" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center">
+                        <Run Text="Xin chào, "/><Run Text="{Binding FullName, Mode=OneWay}" FontWeight="SemiBold"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="1" Height="228">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="292"/></Grid.ColumnDefinitions>
+            <Border x:Name="ShoppingBanner" Grid.Column="0" CornerRadius="24" Margin="0,0,16,0"
+                    Background="{StaticResource PrimaryBrush}" SizeChanged="Banner_SizeChanged">
+                <Grid>
+                    <Image x:Name="ShoppingBannerImage" Source="pack://application:,,,/Supermarket.WPF;component/Assets/Customer/shopping-banner.jpg"
+                           Stretch="UniformToFill" AutomationProperties.Name="Ảnh rau củ của banner mua sắm"/>
+                    <Border>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                <GradientStop Color="#FF162A19" Offset="0"/>
+                                <GradientStop Color="#F5162A19" Offset="0.30"/>
+                                <GradientStop Color="#D9162A19" Offset="0.52"/>
+                                <GradientStop Color="#50162A19" Offset="0.76"/>
+                                <GradientStop Color="#00162A19" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Grid Margin="22,14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="0.72*"/><ColumnDefinition Width="0.28*"/></Grid.ColumnDefinitions>
+                        <Viewbox Grid.Column="0" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                            <StackPanel Width="330">
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Width="48" Height="48" Stretch="Uniform" Source="pack://application:,,,/Supermarket.WPF;component/Assets/Login/logo-isolated.png"
+                                           AutomationProperties.Name="Logo Aurafarming Store"/>
+                                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Aurafarming Store" FontSize="16" FontWeight="Bold" Foreground="{StaticResource BackgroundBrush}"/>
+                                        <TextBlock Text="shop smart, live better" FontSize="12" FontStyle="Italic" Foreground="{StaticResource BackgroundBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Text="Mua sắm online" FontSize="28" FontWeight="Bold" Foreground="{StaticResource BackgroundBrush}" Margin="0,10,0,0"/>
+                                <TextBlock Text="thông minh hơn" FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                                <TextBlock Text="Thực phẩm tươi ngon, chất lượng từ nông trại đến gian bếp của bạn."
+                                           FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource BackgroundBrush}" Margin="0,9,0,0"/>
+                            </StackPanel>
+                        </Viewbox>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border x:Name="ShoppingCartPanel" Grid.Column="1" Background="{StaticResource SurfaceBrush}" CornerRadius="24" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource CartIconGeometry}" Width="21" Height="21" Stretch="Uniform" Stroke="{StaticResource PrimaryBrush}" StrokeThickness="1.8" Margin="0,0,8,0"/>
+                            <TextBlock Text="Giỏ hàng của bạn" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="{StaticResource AccentBrush}" CornerRadius="13" Padding="7,3">
+                            <TextBlock Text="{Binding CartItemCount}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold"/>
+                        </Border>
+                    </Grid>
+                    <Border Grid.Row="1" Background="{StaticResource BackgroundBrush}" CornerRadius="14" Padding="8,4">
+                        <Grid>
+                            <TextBlock Text="Chưa có sản phẩm trong giỏ." FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding IsCartEmpty}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                </Style></TextBlock.Style>
+                            </TextBlock>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="CartPreviewList" ItemsSource="{Binding CartPreviewLines}">
+                                    <ItemsControl.ItemTemplate><DataTemplate>
+                                        <Grid Margin="0,3,0,4">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <ContentControl Width="34" Height="34" Style="{StaticResource ShoppingImageFrame}">
+                                                <ContentControl.Content><MultiBinding Converter="{StaticResource ShoppingImage}">
+                                                    <Binding Path="ProductId"/><Binding Path="DataContext.CartImages" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                                </MultiBinding></ContentControl.Content>
+                                            </ContentControl>
+                                            <StackPanel Grid.Column="1" Margin="5,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ProductName}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Quantity, StringFormat=Số lượng: {0}}" FontSize="11" Foreground="{StaticResource BorderBrush}"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding LineTotal, Converter={StaticResource ShoppingPrice}}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate></ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                    <Grid Grid.Row="2" Margin="2,8,2,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Tổng tạm tính" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding CartTotal, Converter={StaticResource ShoppingPrice}}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                    </Grid>
+                    <Button Grid.Row="3" Command="{Binding ViewCartCommand}" Style="{StaticResource ShoppingAccentButtonStyle}" AutomationProperties.Name="Xem giỏ hàng">
+                        <StackPanel Orientation="Horizontal"><Path Data="{StaticResource CartIconGeometry}" Style="{StaticResource ShoppingButtonGlyph}"/><TextBlock Text="Xem giỏ hàng"/></StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{StaticResource BackgroundBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="22" MinHeight="42">
+                <Grid Margin="14,0"><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Path Data="M9,2 A7,7 0 1 1 9,16 A7,7 0 1 1 9,2 M14,14 L21,21" Stroke="{StaticResource BorderBrush}" StrokeThickness="1.8" Width="19" Height="19" Stretch="Uniform" VerticalAlignment="Center"/>
+                    <Grid Grid.Column="1" Margin="10,0,0,0">
+                        <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Background="{StaticResource BackgroundBrush}" BorderThickness="0" Padding="0,9" FontSize="14"
+                                 VerticalContentAlignment="Center" AutomationProperties.Name="Tìm sản phẩm theo tên">
+                            <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding RefreshCommand}"/></TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="Tìm kiếm sản phẩm (ví dụ: gạo, nước mắm...)" IsHitTestVisible="False" FontSize="14" Foreground="{StaticResource BorderBrush}" VerticalAlignment="Center" Margin="2,0,0,0">
+                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                            </Style></TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Grid>
+            </Border>
+            <Button Grid.Column="1" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Margin="10,0,0,0" ToolTip="Tải lại giá, tồn kho, danh mục và giỏ hàng"/>
+        </Grid>
+
+        <ListBox x:Name="CategorySelector" Grid.Row="3" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                 BorderThickness="0" Background="Transparent" Margin="0,9,0,0" Padding="0" MaxHeight="88"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ItemContainerStyle="{StaticResource CategoryPill}" AutomationProperties.Name="Lọc theo danh mục">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal">
+                <Path Style="{StaticResource ShoppingCategoryGlyph}"/>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+            </StackPanel></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="4" Margin="0,0,0,4">
+            <ProgressBar Height="3" IsIndeterminate="True" AutomationProperties.Name="Đang tải sản phẩm">
+                <ProgressBar.Style><Style TargetType="ProgressBar"><Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                </Style></ProgressBar.Style>
+            </ProgressBar>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource ErrorBrush}" Style="{StaticResource ShoppingStatusText}"/>
+            <TextBlock Text="{Binding Notice}" Foreground="{StaticResource PrimaryBrush}" Style="{StaticResource ShoppingStatusText}"/>
+            <TextBlock Text="Không có sản phẩm phù hợp."><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers><DataTrigger Binding="{Binding IsEmpty}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+            </Style></TextBlock.Style></TextBlock>
+        </StackPanel>
+
+        <!-- Chiếm trọn chiều rộng dưới banner/giỏ; card tối đa 350 DIP nên một sản phẩm không bị kéo giãn. -->
+        <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="ProductCards" ItemsSource="{Binding Products}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate>
+                    <Border Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ShoppingCardWidth}}"
+                            Height="170" Margin="0,0,12,12" Padding="10" Background="{StaticResource BackgroundBrush}"
+                            CornerRadius="18" BorderBrush="{StaticResource SurfaceBrush}" BorderThickness="1">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="124"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Command="{Binding DataContext.DetailCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}" Style="{StaticResource ShoppingDetailLink}" HorizontalContentAlignment="Stretch"
+                                    ToolTip="{Binding Name, StringFormat=Xem chi tiết {0}}" AutomationProperties.Name="{Binding Name, StringFormat=Xem chi tiết {0}}">
+                                <ContentControl Style="{StaticResource ShoppingImageFrame}" IsHitTestVisible="False">
+                                    <ContentControl.Content><MultiBinding Converter="{StaticResource ShoppingImage}">
+                                        <Binding Path="ProductId"/><Binding Path="DataContext.ProductImages" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                    </MultiBinding></ContentControl.Content>
+                                </ContentControl>
+                            </Button>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button Command="{Binding DataContext.DetailCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Style="{StaticResource ShoppingDetailLink}"
+                                        ToolTip="{Binding Name, StringFormat=Xem chi tiết {0}}" AutomationProperties.Name="{Binding Name, StringFormat=Xem chi tiết {0}}">
+                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                </Button>
+                                <TextBlock Text="{Binding CategoryName}" FontSize="12" Foreground="{StaticResource BorderBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding Price, Converter={StaticResource ShoppingPrice}}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" Margin="0,8,0,0"/>
+                                <TextBlock FontSize="12" Margin="0,5,0,8">
+                                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{Binding StockQuantity, StringFormat=Còn {0} sản phẩm}"/>
+                                        <Style.Triggers><DataTrigger Binding="{Binding StockQuantity}" Value="0"><Setter Property="Text" Value="Hết hàng"/><Setter Property="Foreground" Value="{StaticResource ErrorBrush}"/></DataTrigger></Style.Triggers>
+                                    </Style></TextBlock.Style>
+                                </TextBlock>
+                                <Button Style="{StaticResource ShoppingAccentButtonStyle}" FontSize="12" Padding="10,5" HorizontalAlignment="Left"
+                                        Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding Name, StringFormat=Thêm {0} vào giỏ}">
+                                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource CartIconGeometry}" Style="{StaticResource ShoppingButtonGlyph}"/><TextBlock Text="Thêm vào giỏ"/></StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

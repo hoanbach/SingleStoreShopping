@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Năm màu thương hiệu được chủ dự án chốt cho Aurafarming Store. -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#162A19"/>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#FDF1D3"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#C5D15C"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF8E3F"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#F4E2B0"/>
+
+    <!-- Màu bổ sung chỉ phục vụ các Dialog và trạng thái nút hiện có. -->
+    <SolidColorBrush x:Key="BorderBrush" Color="#637252"/>
+    <SolidColorBrush x:Key="FocusBrush" Color="#8B4100"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#24442A"/>
+    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#102013"/>
+    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#E8D19A"/>
+    <SolidColorBrush x:Key="SecondaryPressedBrush" Color="#DCC384"/>
+    <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="#E1D9C7"/>
+    <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#595E52"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#A32621"/>
+</ResourceDictionary>

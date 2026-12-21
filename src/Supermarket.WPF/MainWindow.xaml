@@ -1,0 +1,13 @@
+﻿<Window x:Class="Supermarket.WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Aurafarming Store" Height="760" Width="1280"
+        MinHeight="600" MinWidth="900" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}">
+    <Grid>
+        <ContentControl x:Name="RootContent" Content="{Binding ActiveViewModel}"/>
+    </Grid>
+</Window>

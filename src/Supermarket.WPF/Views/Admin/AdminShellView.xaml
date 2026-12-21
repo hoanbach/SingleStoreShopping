@@ -1,0 +1,324 @@
+<UserControl x:Class="Supermarket.WPF.Views.Admin.AdminShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nav="clr-namespace:Supermarket.WPF.Navigation">
+    <Grid Background="{StaticResource BackgroundBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border x:Name="Sidebar" Grid.Column="0" Style="{StaticResource SidebarFrameStyle}">
+            <Grid Margin="8,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Image x:Name="LogoSlot" Width="48" Height="48"
+                       Source="pack://application:,,,/Supermarket.WPF;component/Assets/Login/logo-isolated.png"
+                       Stretch="Uniform" AutomationProperties.Name="Aurafarming Store"/>
+
+                <StackPanel Grid.Row="1" Margin="0,24,0,0">
+                    <Button x:Name="DashboardButton" Command="{Binding DashboardCommand}"
+                            AutomationProperties.Name="Dashboard">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static nav:PageRoute.AdminDashboard}">
+                                        <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Style="{StaticResource SidebarGlyphStyle}" Data="{StaticResource DashboardIconGeometry}"/>
+                        <Button.ToolTip>
+                            <ToolTip Content="Dashboard" Style="{StaticResource SidebarToolTipStyle}"/>
+                        </Button.ToolTip>
+                    </Button>
+                    <Button x:Name="ProductsButton" Command="{Binding ProductsCommand}" Margin="0,12,0,0"
+                            AutomationProperties.Name="Quản lý sản phẩm">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static nav:PageRoute.AdminProducts}">
+                                        <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Style="{StaticResource SidebarGlyphStyle}" Data="{StaticResource ProductIconGeometry}"/>
+                        <Button.ToolTip>
+                            <ToolTip Content="Quản lý sản phẩm" Style="{StaticResource SidebarToolTipStyle}"/>
+                        </Button.ToolTip>
+                    </Button>
+                    <Button x:Name="OrdersButton" Command="{Binding OrdersCommand}" Margin="0,12,0,0"
+                            AutomationProperties.Name="Quản lý đơn hàng">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static nav:PageRoute.AdminOrders}">
+                                        <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static nav:PageRoute.AdminOrderDetail}">
+                                        <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Style="{StaticResource SidebarGlyphStyle}" Data="{StaticResource OrderIconGeometry}"/>
+                        <Button.ToolTip>
+                            <ToolTip Content="Quản lý đơn hàng" Style="{StaticResource SidebarToolTipStyle}"/>
+                        </Button.ToolTip>
+                    </Button>
+                </StackPanel>
+
+                <Button x:Name="LogoutButton" Grid.Row="2" Command="{Binding LogoutCommand}"
+                        Style="{StaticResource SidebarIconButtonStyle}"
+                        AutomationProperties.Name="Đăng xuất">
+                    <Path Style="{StaticResource SidebarGlyphStyle}" Data="{StaticResource LogoutIconGeometry}"/>
+                    <Button.ToolTip>
+                        <ToolTip Content="Đăng xuất" Style="{StaticResource SidebarToolTipStyle}"/>
+                    </Button.ToolTip>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <ContentControl x:Name="PageContent"
+                            Content="{Binding CurrentPageViewModel}"/>
+
+            <!-- Lớp phủ thông báo đơn hàng (góc trên bên phải): nút chuông + badge, Drawer lịch sử và tối đa 3 Toast -->
+            <Grid Panel.ZIndex="100" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,16,0"
+                  DataContext="{Binding Notifications}">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Nút chuông và badge số thông báo chưa đọc -->
+                <Button x:Name="NotificationBellButton" Grid.Row="0" HorizontalAlignment="Right"
+                        Command="{Binding ToggleDrawerCommand}"
+                        Width="42" Height="42" Padding="0" Cursor="Hand"
+                        Background="{StaticResource PrimaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        AutomationProperties.Name="Thông báo đơn hàng">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BellBorder" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="BellBorder" Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="BellBorder" Property="Background" Value="{StaticResource PrimaryPressedBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Grid Width="36" Height="36">
+                        <Path Width="18" Height="18" Stretch="Uniform"
+                              Stroke="{StaticResource BackgroundBrush}" StrokeThickness="1.8"
+                              Data="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="UnreadBadge" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,1,1,0" MinWidth="18" Height="18" Padding="4,0" CornerRadius="9"
+                                Background="{StaticResource AccentBrush}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasUnread}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding UnreadCount}" Foreground="{StaticResource PrimaryBrush}"
+                                       FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <!-- Notification Drawer (hiển thị tối đa 50 thông báo trong phiên Admin) -->
+                <Border x:Name="NotificationDrawer" Grid.Row="1" Margin="0,8,0,0" Width="360" MaxHeight="440"
+                        Background="{StaticResource BackgroundBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="12">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDrawerOpen}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock Text="Thông báo đơn hàng" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
+                                <Button Content="Đã đọc hết" Command="{Binding MarkAllAsReadCommand}"
+                                        Padding="8,4" Margin="0,0,6,0" FontSize="12" Cursor="Hand"
+                                        Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource PrimaryBrush}"
+                                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"/>
+                                <Button Content="Xóa" Command="{Binding ClearHistoryCommand}"
+                                        Padding="8,4" FontSize="12" Cursor="Hand"
+                                        Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource PrimaryBrush}"
+                                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <TextBlock Grid.Row="1" Text="Chưa có thông báo mới." FontSize="13"
+                                   Foreground="{StaticResource DisabledForegroundBrush}"
+                                   HorizontalAlignment="Center" Margin="0,24">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasNotifications}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Notifications}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,8" Padding="10" CornerRadius="8"
+                                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRead}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource PrimaryBrush}"/>
+                                                    <TextBlock Text="{Binding TimeDisplay}" FontSize="11"
+                                                               Foreground="{StaticResource DisabledForegroundBrush}"
+                                                               HorizontalAlignment="Right" DockPanel.Dock="Right"/>
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Message}" FontSize="12" TextWrapping="Wrap"
+                                                           Foreground="{StaticResource PrimaryBrush}" Margin="0,4,0,6"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <Button Content="Đánh dấu đã đọc"
+                                                            Command="{Binding DataContext.MarkAsReadCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="8,3" Margin="0,0,6,0" FontSize="11" Cursor="Hand"
+                                                            Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource PrimaryBrush}"
+                                                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsRead}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Xem đơn"
+                                                            Command="{Binding DataContext.OpenOrderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="10,3" FontSize="11" FontWeight="SemiBold" Cursor="Hand"
+                                                            Background="{StaticResource AccentBrush}" Foreground="{StaticResource PrimaryBrush}"
+                                                            BorderThickness="0"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Toast tạm thời (tối đa 3 toast, tự ẩn sau 6s, ẩn khi Drawer đang mở) -->
+                <ItemsControl x:Name="NotificationToastList" Grid.Row="1" Margin="0,8,0,0" Width="340"
+                              ItemsSource="{Binding VisibleToasts}">
+                    <ItemsControl.Style>
+                        <Style TargetType="ItemsControl">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDrawerOpen}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding HasVisibleToasts}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ItemsControl.Style>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,8" Padding="12" CornerRadius="8"
+                                    Background="{StaticResource PrimaryBrush}" BorderBrush="{StaticResource AccentBrush}"
+                                    BorderThickness="1.5">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource BackgroundBrush}"/>
+                                        <Button Content="✕"
+                                                Command="{Binding DataContext.DismissToastCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                                Padding="4,0" FontSize="12" Cursor="Hand"
+                                                Background="Transparent" Foreground="{StaticResource BackgroundBrush}" BorderThickness="0"
+                                                AutomationProperties.Name="Đóng thông báo"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Message}" FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{StaticResource SurfaceBrush}" Margin="0,4,0,8"/>
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding TimeDisplay}" FontSize="11"
+                                                   Foreground="{StaticResource SecondaryBrush}" VerticalAlignment="Center"/>
+                                        <Button Content="Xem đơn"
+                                                Command="{Binding DataContext.OpenOrderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                                Padding="10,4" FontSize="12" FontWeight="SemiBold" Cursor="Hand"
+                                                Background="{StaticResource AccentBrush}" Foreground="{StaticResource PrimaryBrush}"
+                                                BorderThickness="0"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

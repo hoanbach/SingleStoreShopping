@@ -1,0 +1,247 @@
+<UserControl x:Class="Supermarket.WPF.Views.Customer.OrderHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             UseLayoutRounding="True" SnapsToDevicePixels="True"
+             FontFamily="{StaticResource AppFontFamily}" FontSize="{StaticResource FontSizeBody}"
+             Foreground="{StaticResource PrimaryBrush}" Background="{StaticResource BackgroundBrush}">
+    <UserControl.Resources>
+        <ResourceDictionary Source="../../Resources/OrderHistoryResources.xaml"/>
+    </UserControl.Resources>
+    <Grid Margin="18,16,22,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,18">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Aurafarming Store" FontSize="{StaticResource FontSizeCaption}" FontWeight="SemiBold"/>
+                <TextBlock Text="Đơn hàng của tôi" FontSize="{StaticResource FontSizeBrand}" FontWeight="Bold"/>
+            </StackPanel>
+            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{StaticResource SurfaceBrush}"
+                    CornerRadius="22" Padding="14,9" Margin="16,0,0,0">
+                <DockPanel>
+                    <Path Data="{StaticResource ShoppingUserIcon}" Style="{StaticResource OrderGlyph}"/>
+                    <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding FullName}">
+                        <Run Text="Xin chào, "/><Run Text="{Binding FullName, Mode=OneWay}" FontWeight="SemiBold"/>
+                    </TextBlock>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+
+        <Grid Grid.Row="1" SizeChanged="HistoryLayout_SizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.75*"/>
+                <ColumnDefinition x:Name="TrackingGap" Width="16"/>
+                <ColumnDefinition x:Name="TrackingColumn" Width="*" MinWidth="224" MaxWidth="386"/>
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding TrackedOrder}" Value="{x:Null}">
+                                <Setter Property="Grid.ColumnSpan" Value="3"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Content="Làm mới" Command="{Binding RefreshCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" Margin="10,0,0,0"/>
+                    <Border Background="{StaticResource BackgroundBrush}" BorderThickness="1" CornerRadius="22" MinHeight="42">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource FocusBrush}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <DockPanel Margin="14,0">
+                            <Path Data="M9,2 A7,7 0 1 1 9,16 A7,7 0 1 1 9,2 M14,14 L21,21" Style="{StaticResource OrderGlyph}"/>
+                            <Grid>
+                                <TextBox x:Name="OrderSearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                         Background="Transparent" BorderThickness="0" Padding="0,8" MaxLength="20"
+                                         VerticalContentAlignment="Center" Foreground="{StaticResource PrimaryBrush}"
+                                         AutomationProperties.Name="Tìm theo mã đơn hàng"/>
+                                <TextBlock Text="Tìm theo mã đơn hàng…" IsHitTestVisible="False" VerticalAlignment="Center"
+                                           Foreground="{StaticResource DisabledForegroundBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=OrderSearchBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                </DockPanel>
+                <ListBox x:Name="StatusFilter" Grid.Row="1" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
+                         Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,12"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource CategoryPill}"
+                         AutomationProperties.Name="Lọc theo trạng thái đơn">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate><DataTemplate>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                    </DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+
+                <Border Grid.Row="2" Style="{StaticResource OrderCard}" Padding="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="HistoryMessage" Text="{Binding StatusMessage}" Margin="12" TextAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource ShoppingStatusText}">
+                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}">
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <DataGrid x:Name="OrderRows" Grid.Row="1" ItemsSource="{Binding Orders}"
+                                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                                  CanUserResizeRows="False" CanUserResizeColumns="False" CanUserReorderColumns="False"
+                                  CanUserSortColumns="False" SelectionMode="Single" HeadersVisibility="Column"
+                                  Background="Transparent" RowBackground="{StaticResource BackgroundBrush}" BorderThickness="0"
+                                  HorizontalGridLinesBrush="{StaticResource SurfaceBrush}" GridLinesVisibility="Horizontal"
+                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                  MinRowHeight="60" ColumnHeaderHeight="42" EnableRowVirtualization="True"
+                                  RowStyle="{StaticResource HistoryRow}" ColumnHeaderStyle="{StaticResource HistoryColumnHeader}"
+                                  CellStyle="{StaticResource HistoryCell}" AutomationProperties.Name="Danh sách đơn hàng">
+                            <DataGrid.Style>
+                                <Style TargetType="DataGrid">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Orders.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Style>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mã đơn" Width="0.8*" MinWidth="65" Binding="{Binding Summary.OrderId, StringFormat='#{0}'}">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HistoryCellText}">
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTemplateColumn Header="Ngày đặt" Width="1.2*" MinWidth="92">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                        <StackPanel Margin="8,4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Summary.OrderDate, StringFormat={}{0:dd/MM/yyyy}}"/>
+                                            <TextBlock Text="{Binding Summary.OrderDate, StringFormat={}{0:HH:mm}}" FontSize="{StaticResource FontSizeCaption}"
+                                                       Foreground="{StaticResource DisabledForegroundBrush}"/>
+                                        </StackPanel>
+                                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Số món" Width="0.8*" MinWidth="65" Binding="{Binding Summary.LineCount}"
+                                                    ElementStyle="{StaticResource HistoryCellText}"/>
+                                <DataGridTextColumn Header="Tổng tiền" Width="1.2*" MinWidth="96"
+                                                    Binding="{Binding Summary.TotalAmount, Converter={StaticResource ShoppingPrice}}">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HistoryCellText}">
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTemplateColumn Header="Trạng thái" Width="1.4*" MinWidth="110">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                        <Border Style="{StaticResource HistoryStatus}">
+                                            <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold"
+                                                       FontSize="13" TextWrapping="Wrap" TextAlignment="Center"/>
+                                        </Border>
+                                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Thao tác" Width="1.3*" MinWidth="106">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                        <Button Content="Xem chi tiết" Style="{StaticResource ShoppingAccentButtonStyle}"
+                                                Padding="10,5" FontSize="13" Margin="4,6" VerticalAlignment="Center"
+                                                HorizontalAlignment="Left" CommandParameter="{Binding}"
+                                                Command="{Binding DataContext.OpenOrderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                AutomationProperties.Name="{Binding Summary.OrderId, StringFormat=Xem chi tiết đơn #{0}}"/>
+                                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <ScrollViewer x:Name="TrackingPanel" Grid.Column="2" VerticalAlignment="Top"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding TrackedOrder}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <Border Style="{StaticResource OrderCard}">
+                    <Grid>
+                        <StackPanel x:Name="FullTracking">
+                            <Border Style="{StaticResource OrderCardHeader}">
+                                <DockPanel>
+                                    <Path Style="{StaticResource OrderGlyph}" Data="{StaticResource OrderIconGeometry}"/>
+                                    <TextBlock Style="{StaticResource OrderHeading}" Text="Theo dõi nhanh"/>
+                                </DockPanel>
+                            </Border>
+                            <Grid Margin="14,16,14,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="14" Margin="0,0,12,0"
+                                        Width="48" Height="48" VerticalAlignment="Top">
+                                    <Path Style="{StaticResource OrderGlyph}" Data="{StaticResource ProductIconGeometry}"
+                                          Width="26" Height="26" Margin="0"/>
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding TrackedOrder.Summary.OrderId, StringFormat=Đơn hàng #{0}}"
+                                               FontSize="{StaticResource FontSizeSection}" FontWeight="Bold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding TrackedOrder.Summary.OrderDate, StringFormat=Đặt {0:dd/MM/yyyy HH:mm}}"
+                                               Foreground="{StaticResource DisabledForegroundBrush}" TextWrapping="Wrap" Margin="0,4"/>
+                                    <TextBlock Text="{Binding TrackedOrder.Summary.TotalAmount, Converter={StaticResource ShoppingPrice}}"
+                                               FontWeight="Bold" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding TrackingSteps}" ItemTemplate="{StaticResource OrderStepTemplate}"
+                                          Margin="14,8,14,12" AutomationProperties.Name="Tiến trình đơn hàng"/>
+                        </StackPanel>
+                        <DockPanel x:Name="CompactTracking" Visibility="Collapsed" Margin="12,4">
+                            <Border DockPanel.Dock="Right" DataContext="{Binding TrackedOrder}" Style="{StaticResource HistoryStatus}">
+                                <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold"/>
+                            </Border>
+                            <Path DockPanel.Dock="Left" Style="{StaticResource OrderGlyph}" Data="{StaticResource OrderIconGeometry}"/>
+                            <TextBlock Text="{Binding TrackedOrder.Summary.OrderId, StringFormat=Theo dõi nhanh · Đơn #{0}}"
+                                       Style="{StaticResource CartHeaderText}" Margin="0,0,8,0" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

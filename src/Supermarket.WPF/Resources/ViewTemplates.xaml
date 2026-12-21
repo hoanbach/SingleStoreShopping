@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:adminVm="clr-namespace:Supermarket.WPF.ViewModels.Admin"
+                    xmlns:customerVm="clr-namespace:Supermarket.WPF.ViewModels.Customer"
+                    xmlns:loginVm="clr-namespace:Supermarket.WPF.ViewModels.Login"
+                    xmlns:adminView="clr-namespace:Supermarket.WPF.Views.Admin"
+                    xmlns:customerView="clr-namespace:Supermarket.WPF.Views.Customer"
+                    xmlns:loginView="clr-namespace:Supermarket.WPF.Views.Login">
+    <DataTemplate DataType="{x:Type loginVm:LoginViewModel}">
+        <loginView:LoginView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type adminVm:AdminShellViewModel}">
+        <adminView:AdminShellView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type adminVm:ProductManagementViewModel}">
+        <adminView:ProductManagementView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type adminVm:OrderManagementViewModel}">
+        <adminView:OrderManagementView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type adminVm:OrderDetailViewModel}">
+        <adminView:OrderDetailView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type customerVm:CustomerShellViewModel}">
+        <customerView:CustomerShellView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type customerVm:ShoppingViewModel}">
+        <customerView:ShoppingView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type customerVm:CartViewModel}">
+        <customerView:CartView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type customerVm:OrderHistoryViewModel}">
+        <customerView:OrderHistoryView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type customerVm:OrderDetailViewModel}">
+        <customerView:OrderDetailView/>
+    </DataTemplate>
+</ResourceDictionary>
